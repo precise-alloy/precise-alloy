@@ -1,0 +1,192 @@
+# Dependabot version updates.
+# Docs: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+#
+# Conventions used below:
+# - Major updates open as individual PRs, except for packages that must move in
+#   lockstep. Grouped catch-alls only take minor/patch updates.
+# - Every group has explicit `patterns`, and catch-alls `exclude-patterns` the
+#   dedicated groups. The NuGet updater evaluates each group independently, so
+#   overlapping groups would produce duplicate PRs.
+# - Security updates are enabled in the repository settings, not in this file.
+#   Groups with `applies-to: security-updates` only take effect once
+#   "Dependabot security updates" is enabled. The `bun` ecosystem does not
+#   support security updates, so frontend fixes arrive through version updates.
+
+version: 2
+
+registries:
+  # Public, unauthenticated feed. It is declared here because Dependabot's
+  # network proxy only allows hosts from its defaults or from this file; a
+  # source that is only listed in nuget.config is blocked. Keep this URL
+  # identical to the one in /nuget.config.
+  optimizely:
+    type: nuget-feed
+    url: https://nuget.optimizely.com/v3/index.json
+
+updates:
+  # Backend: central package management via /Directory.Packages.props.
+  - package-ecosystem: nuget
+    directory: /
+    registries:
+      - optimizely
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      # The NuGet updater ignores `include: scope`, so the scope is part of the prefix.
+      prefix: chore(deps)
+    ignore:
+      # These majors require Optimizely CMS 13 or a newer .NET target framework.
+      # Upgrade them as a deliberate migration. EPiServer.Find* is not listed
+      # because its majors are released independently of CMS.
+      - dependency-name: "EPiServer.CMS*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.Framework*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.Hosting"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.Forms*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.CloudPlatform.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.ImageLibrary.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EPiServer.Labs.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Advanced.CMS.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Baaijte.Optimizely.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Geta.NotFoundHandler.Optimizely"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Geta.Optimizely.Sitemaps"
+        update-types: ["version-update:semver-major"]
+      # ContentTypeIcons 3.x still supports CMS 12. Version 4.0.0 is the first release that requires CMS 13.
+      # Unlike `update-types`, a `versions` ignore also blocks security updates, so an
+      # advisory fixed only in 4.x or later must be triaged manually.
+      - dependency-name: "Geta.Optimizely.ContentTypeIcons"
+        versions: [">= 4.0.0"]
+      - dependency-name: "Stott.Optimizely.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      optimizely:
+        patterns:
+          - "EPiServer.*"
+        exclude-patterns:
+          - "EPiServer.Find*"
+        update-types: ["minor", "patch"]
+      # The Find packages pin each other to exact versions, so all update types stay together.
+      optimizely-find:
+        patterns:
+          - "EPiServer.Find*"
+      serilog:
+        patterns:
+          - "Serilog*"
+        update-types: ["minor", "patch"]
+      test:
+        patterns:
+          - "Microsoft.NET.Test.Sdk"
+          - "Moq"
+          - "Castle.Core"
+          - "xunit*"
+        update-types: ["minor", "patch"]
+      nuget-minor-patch:
+        patterns: ["*"]
+        exclude-patterns:
+          - "EPiServer.*"
+          - "Serilog*"
+          - "Microsoft.NET.Test.Sdk"
+          - "Moq"
+          - "Castle.Core"
+          - "xunit*"
+        update-types: ["minor", "patch"]
+      nuget-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Frontend: Bun project (package.json + bun.lock).
+  - package-ecosystem: bun
+    directory: /PreciseAlloy.Frontend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      exclude:
+        # First-party tooling (precise-alloy/alveo).
+        - alveo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # alveo and @typescript-eslint/parser do not support TypeScript 7 yet (peer ranges ^6 / <6.1).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-import / -jsx-a11y / -react do not declare ESLint 10 support yet.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Packages that must move in lockstep, regardless of update type.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      typescript-eslint:
+        patterns:
+          - "@typescript-eslint/*"
+      frontend-minor-patch:
+        patterns: ["*"]
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+          - "vitest"
+          - "@vitest/*"
+          - "@typescript-eslint/*"
+          # alveo is pre-1.0, so a minor update can be breaking. Each alveo update gets its own PR.
+          - "alveo"
+        update-types: ["minor", "patch"]
+
+  # CI: workflow actions in /.github/workflows. Actions are referenced by major
+  # tag, so most updates are majors and open as individual PRs.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
