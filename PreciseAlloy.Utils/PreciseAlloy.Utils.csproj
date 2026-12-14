@@ -11,5 +11,6 @@
         <PackageReference Include="EPiServer.CMS.AspNetCore.Templating" />
         <PackageReference Include="EPiServer.Framework" />
         <PackageReference Include="EPiServer.Framework.AspNetCore" />
+        <PackageReference Include="System.Security.Cryptography.Xml" />
     </ItemGroup>
 </Project>
