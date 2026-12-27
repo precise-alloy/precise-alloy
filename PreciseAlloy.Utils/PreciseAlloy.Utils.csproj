@@ -9,7 +9,9 @@
         <PackageReference Include="EPiServer.CMS.AspNetCore.Mvc" />
         <PackageReference Include="EPiServer.CMS.AspNetCore.Routing" />
         <PackageReference Include="EPiServer.CMS.AspNetCore.Templating" />
+        <PackageReference Include="EPiServer.CMS.UI.Core" />
         <PackageReference Include="EPiServer.Framework" />
         <PackageReference Include="EPiServer.Framework.AspNetCore" />
+        <PackageReference Include="EPiServer.Hosting" />
     </ItemGroup>
 </Project>

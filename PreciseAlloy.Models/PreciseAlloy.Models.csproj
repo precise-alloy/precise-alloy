@@ -10,6 +10,7 @@
         <PackageReference Include="EPiServer.CMS.UI.Core" />
         <PackageReference Include="EPiServer.Forms.Core" />
         <PackageReference Include="EPiServer.Framework" />
+        <PackageReference Include="EPiServer.Hosting" />
         <PackageReference Include="Geta.Optimizely.ContentTypeIcons" />
         <PackageReference Include="Microsoft.NETCore.Platforms" />
         <PackageReference Include="System.Security.Cryptography.Xml" />
